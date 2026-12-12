@@ -1,1 +1,13 @@
 .env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Claude Code local config (not project code)
+.claude/
+
+# Impeccable runtime files (config.json is committed; these are not)
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/shots/

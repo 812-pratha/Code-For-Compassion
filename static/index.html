@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SourceCheck | CALF Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hdr:  #2B1D0E;
+      --ink:  #1c1c1a;
+      --muted:  #6b6b6a;
+      --border: #d6d4d0;
+      --bg:     #ffffff;
+      --bg-alt: #f8f7f5;
+
+      /* Verdict colors */
+      --c-supported:    #1d6b3a;
+      --c-partial:      #8a5a00;
+      --c-contradicted: #a32d2d;
+      --c-unknown:      #5a6068;
+
+      /* Paper square fills */
+      --sq-support:     #2e8b57;
+      --sq-partly:      #d89a1f;
+      --sq-contradicts: #c0392b;
+      --sq-unclear:     #b9bdb8;
+
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    ::selection { background: rgba(43,29,14,.14); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ──────────────────────────────────────── */
+    header { background: var(--hdr); color: #fff; flex-shrink: 0; }
+    .hdr-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 14px; }
+    .hdr-org {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: .13em; text-transform: uppercase; opacity: .6;
+    }
+    .hdr-sep { width: 1px; height: 13px; background: rgba(255,255,255,.3); flex-shrink: 0; }
+    .hdr-tool { font-size: 15px; font-weight: 600; }
+    .hdr-right { font-size: 11px; opacity: .55; letter-spacing: .03em; }
+
+    /* ── Main ────────────────────────────────────────── */
+    main {
+      flex: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 44px 24px 80px;
+    }
+
+    /* Hero */
+    .page-h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 32px; font-weight: 400;
+      line-height: 1.2; letter-spacing: -.02em;
+      margin-bottom: 10px;
+    }
+    .page-sub {
+      font-size: 14px; color: var(--muted);
+      margin-bottom: 36px; max-width: 540px;
+    }
+
+    /* ── Tabs ────────────────────────────────────────── */
+    .tab-nav {
+      display: flex;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .tab-btn {
+      background: none; border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
+      padding: 10px 0; margin-right: 28px;
+      font: inherit; font-size: 14px; font-weight: 500;
+      color: var(--muted); cursor: pointer;
+      transition: color .12s, border-color .12s;
+    }
+    .tab-btn:hover:not([aria-selected="true"]) { color: var(--ink); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--ink); font-weight: 600;
+      border-bottom-color: var(--ink);
+    }
+    .tab-btn:focus-visible {
+      outline: 2px solid rgba(28,28,26,.4);
+      outline-offset: 2px; border-radius: 2px;
+    }
+
+    /* ── Form ────────────────────────────────────────── */
+    .field { margin-bottom: 20px; }
+    label {
+      display: block; font-size: 10px; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 7px;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 10px 12px; font: inherit; font-size: 14px;
+      color: var(--ink); background: var(--bg); caret-color: var(--ink);
+      appearance: none; transition: border-color .12s, box-shadow .12s;
+    }
+    textarea:focus-visible, input[type="text"]:focus-visible {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(28,28,26,.1);
+      outline: none;
+    }
+    textarea { height: 92px; resize: vertical; }
+    .hint { margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+    /* Examples */
+    .examples { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+    .examples-label {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); margin-right: 2px;
+    }
+    .example-link {
+      font-size: 12px; color: var(--muted);
+      text-decoration: underline; text-decoration-color: var(--border);
+      cursor: pointer; background: none; border: none;
+      font-family: inherit; padding: 0;
+      transition: color .1s, text-decoration-color .1s;
+    }
+    .example-link:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+    /* Submit */
+    .btn-row { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+    .btn-submit {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--ink); color: #fff;
+      border: none; border-radius: 3px;
+      padding: 10px 22px; font: inherit;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity .12s;
+    }
+    .btn-submit:hover:not(:disabled) { opacity: .82; }
+    .btn-submit:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-submit:focus-visible { outline: 3px solid rgba(28,28,26,.35); outline-offset: 2px; }
+    .spinner {
+      width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .65s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Loading ─────────────────────────────────────── */
+    .loading-wrap {
+      margin-top: 36px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .progress-track {
+      height: 2px; background: var(--border);
+      border-radius: 1px; overflow: hidden; margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%; background: var(--ink);
+      border-radius: 1px; width: 0%;
+      transition: width .5s ease;
+    }
+    .loading-phase { font-size: 13px; color: var(--muted); }
+    .loading-phase strong { color: var(--ink); font-weight: 500; }
+    .loading-elapsed { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Results ─────────────────────────────────────── */
+    #results { margin-top: 40px; }
+    .result-wrapper { animation: appear .18s ease-out; }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .result-rule { border: none; border-top: 1px solid var(--border); margin-bottom: 28px; }
+
+    /* Verdict */
+    .verdict-display {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 34px; font-weight: 400;
+      line-height: 1.1; letter-spacing: -.02em;
+      margin-bottom: 24px;
+    }
+    .c-supported    { color: var(--c-supported); }
+    .c-partial      { color: var(--c-partial); }
+    .c-contradicted { color: var(--c-contradicted); }
+    .c-unknown      { color: var(--c-unknown); }
+
+    /* Two-column word diff */
+    .diff-cols {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; border: 1px solid var(--border);
+      border-radius: 3px; overflow: hidden; margin-bottom: 18px;
+    }
+    .diff-col { padding: 14px 16px; background: var(--bg-alt); line-height: 1.65; }
+    .diff-col-head {
+      font-size: 9.5px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .diff-col-text {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 14px; font-style: italic;
+    }
+    .diff-col-text u { text-underline-offset: 2px; font-style: normal; }
+
+    /* Quote verified */
+    .qv-row {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted); margin-bottom: 20px;
+    }
+    .qv-row.ok   { color: var(--c-supported); }
+    .qv-row.warn { color: var(--c-contradicted); }
+    .qv-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%; background: currentColor; flex-shrink: 0;
+    }
+
+    /* Reasoning */
+    .section-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .reasoning-block { font-size: 14px; line-height: 1.65; margin-bottom: 24px; }
+
+    /* Result footer */
+    .result-footer {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px;
+      padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .result-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--muted); }
+    .result-meta a { color: var(--muted); text-decoration: underline; }
+    .result-meta a:hover { color: var(--ink); }
+    .btn-copy {
+      font: inherit; font-size: 12px; font-weight: 500;
+      color: var(--muted); background: none;
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 5px 12px; cursor: pointer; white-space: nowrap;
+      transition: color .1s, border-color .1s;
+    }
+    .btn-copy:hover { color: var(--ink); border-color: var(--ink); }
+
+    /* ── Mode B aggregate ────────────────────────────── */
+    .agg-explanation { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .agg-stats       { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+    /* Paper squares */
+    .squares-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+    .paper-sq { width: 16px; height: 16px; border-radius: 2px; flex-shrink: 0; }
+    .sq-support    { background: var(--sq-support); }
+    .sq-partly     { background: var(--sq-partly); }
+    .sq-contradicts { background: var(--sq-contradicts); }
+    .sq-unclear    { background: var(--sq-unclear); }
+
+    .sq-legend {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      font-size: 11px; color: var(--muted); margin-bottom: 24px;
+    }
+    .sq-legend-item { display: flex; align-items: center; gap: 5px; }
+    .sq-legend-dot  { width: 8px; height: 8px; border-radius: 1px; }
+
+    /* Papers heading */
+    .papers-heading {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 10px; border-bottom: 1.5px solid var(--border);
+    }
+
+    /* Expandable paper rows */
+    .paper-item { border-bottom: 1px solid var(--border); }
+    .paper-summary {
+      display: grid; grid-template-columns: 20px 1fr 16px;
+      gap: 0 12px; align-items: start;
+      padding: 14px 0; cursor: pointer; list-style: none; user-select: none;
+    }
+    .paper-summary::-webkit-details-marker { display: none; }
+    .paper-sq-inline { width: 16px; height: 16px; border-radius: 2px; margin-top: 2px; }
+    .paper-title-line { font-size: 14px; font-weight: 500; line-height: 1.4; }
+    .paper-meta-inline { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .paper-expand-icon {
+      font-size: 10px; color: var(--muted); margin-top: 4px;
+      transition: transform .15s; line-height: 1;
+    }
+    details[open] > .paper-summary .paper-expand-icon { transform: rotate(90deg); }
+
+    .paper-detail { padding: 0 0 16px 32px; }
+    .paper-verdict-badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      letter-spacing: .04em; padding: 2px 8px;
+      border-radius: 2px; margin-bottom: 10px;
+    }
+    .paper-verdict-badge.c-supported    { background: rgba(29,107,58,.1);  color: var(--c-supported); }
+    .paper-verdict-badge.c-partial      { background: rgba(138,90,0,.1);   color: var(--c-partial); }
+    .paper-verdict-badge.c-contradicted { background: rgba(163,45,45,.1);  color: var(--c-contradicted); }
+    .paper-verdict-badge.c-unknown      { background: rgba(90,96,104,.1);  color: var(--c-unknown); }
+
+    .paper-quote-block {
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic; font-size: 14px; line-height: 1.65;
+      border-left: 2px solid var(--border);
+      padding-left: 12px; margin-bottom: 10px;
+    }
+    .paper-reasoning-text { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 8px; }
+    .paper-judged-on      { font-size: 11px; color: var(--muted); font-style: italic; }
+
+    /* Queries disclosure */
+    .queries-disc { margin-top: 20px; }
+    .queries-disc summary {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); cursor: pointer; list-style: none;
+      padding: 10px 0; border-top: 1px solid var(--border); user-select: none;
+    }
+    .queries-disc summary::-webkit-details-marker { display: none; }
+    .queries-disc summary::before { content: '+ '; }
+    .queries-disc[open] summary::before { content: '- '; }
+    .queries-list {
+      list-style: decimal; margin: 8px 0 0 20px;
+      font-size: 13px; color: var(--muted); line-height: 1.8;
+    }
+
+    /* Error */
+    .error-block {
+      font-size: 14px; color: var(--c-contradicted);
+      padding: 14px 16px;
+      border: 1px solid var(--c-contradicted); border-radius: 3px;
+      background: rgba(163,45,45,.04);
+    }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      background: var(--bg-alt); border-top: 1px solid var(--border);
+      padding: 14px 24px; text-align: center;
+      font-size: 12px; color: var(--muted); flex-shrink: 0;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .hdr-right { display: none; }
+      main { padding: 28px 16px 56px; }
+      .page-h1 { font-size: 26px; }
+      .diff-cols { grid-template-columns: 1fr; }
+      .tab-btn { margin-right: 16px; font-size: 13px; }
+      .verdict-display { font-size: 28px; }
+      .result-footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── Print ───────────────────────────────────────── */
+    @media print {
+      header, footer, .btn-submit, .btn-copy, .tab-nav,
+      #form-a, #form-b, .loading-wrap { display: none !important; }
+      body { color: #000; background: #fff; }
+      .verdict-display { font-size: 24px; }
+      a::after { content: " (" attr(href) ")"; font-size: 11px; }
+      .result-wrapper { animation: none; }
+      details { display: block; }
+      details > .paper-summary ~ * { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <div class="hdr-left">
+      <span class="hdr-org">CALF Research</span>
+      <span class="hdr-sep"></span>
+      <span class="hdr-tool">SourceCheck</span>
+    </div>
+    <div class="hdr-right">Animal welfare · claim verification</div>
+  </div>
+</header>
+
+<main>
+
+  <h1 class="page-h1">Does the source say that?</h1>
+  <p class="page-sub">Paste a research claim and its citation. We'll verify whether the source actually supports it, word for word.</p>
+
+  <nav class="tab-nav" role="tablist" aria-label="Check mode">
+    <button class="tab-btn" role="tab" data-tab="a"
+      aria-selected="true" aria-controls="tab-a" id="tbtn-a">I have a source</button>
+    <button class="tab-btn" role="tab" data-tab="b"
+      aria-selected="false" aria-controls="tab-b" id="tbtn-b">Find papers</button>
+  </nav>
+
+  <!-- Mode A -->
+  <section id="tab-a" role="tabpanel" aria-labelledby="tbtn-a">
+    <form id="form-a" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="a-claim">Claim</label>
+        <textarea id="a-claim" placeholder="Paste the specific claim to verify…" required></textarea>
+      </div>
+      <div class="field">
+        <label for="a-source">Source URL or DOI</label>
+        <input type="text" id="a-source" placeholder="https://… or 10.1234/example" required>
+        <p class="hint">DOIs and direct URLs accepted. Open-access copies are tried first.</p>
+      </div>
+      <div class="examples">
+        <span class="examples-label">Try&nbsp;an&nbsp;example&nbsp;&mdash;</span>
+        <button type="button" class="example-link"
+          data-claim="Broiler chickens can reach slaughter weight in as little as 42 days under intensive production conditions."
+          data-source="https://doi.org/10.3390/ani10010076">Broiler growth rates</button>
+        <button type="button" class="example-link"
+          data-claim="Pigs can use mirrors to locate food that is not directly visible to them."
+          data-source="https://doi.org/10.1016/s0003-3472(05)80196-7">Pig mirror use</button>
+        <button type="button" class="example-link"
+          data-claim="Hens show signs of emotional contagion, increasing vigilance when their chicks experience distress."
+          data-source="https://doi.org/10.1098/rspb.2011.0892">Hen empathy</button>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn-submit" id="btn-a">
+          <span id="btn-a-label">Check claim</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Mode B -->
+  <section id="tab-b" role="tabpanel" aria-labelledby="tbtn-b" hidden>
+    <form id="form-b" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="b-claim">Claim</label>
+        <textarea id="b-claim" placeholder="Paste the claim you want to find evidence for…" required></textarea>
+        <p class="hint">SourceCheck generates search queries, retrieves up to 8 open-access papers, and judges each one. Allow 30–60 seconds.</p>
+      </div>
+      <div class="examples">
+        <span class="examples-label">Try&nbsp;an&nbsp;example&nbsp;&mdash;</span>
+        <button type="button" class="example-link"
+          data-claim="Broiler chickens bred for rapid growth experience chronic pain and lameness.">Fast-growth pain</button>
+        <button type="button" class="example-link"
+          data-claim="Pigs show evidence of empathy and emotional contagion when observing stressed conspecifics.">Pig empathy</button>
+        <button type="button" class="example-link"
+          data-claim="Fish exhibit nociceptive responses that are consistent with pain experience, not merely reflex.">Fish pain</button>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn-submit" id="btn-b">
+          <span id="btn-b-label">Search for evidence</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <div id="results" aria-live="polite" aria-atomic="false"></div>
+
+</main>
+
+<footer>
+  <a href="https://www.calfresearch.org" target="_blank" rel="noopener">CALF Research</a>
+  &thinsp;&mdash;&thinsp;
+  Centre for Animal Life and Farming &middot; SourceCheck prototype
+</footer>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // Verdict → class helpers
+  // ---------------------------------------------------------------------------
+  const VERDICT_CLS = {
+    'Supported':             'c-supported',
+    'Mostly supported':      'c-supported',
+    'Partially supported':   'c-partial',
+    'Overstated':            'c-partial',
+    'Mixed':                 'c-partial',
+    'Contradicted':          'c-contradicted',
+    'Mostly contradicted':   'c-contradicted',
+    'Cannot determine':      'c-unknown',
+    'Insufficient evidence': 'c-unknown',
+  };
+  const SQUARE_CLS = {
+    'Supported':             'sq-support',
+    'Mostly supported':      'sq-support',
+    'Partially supported':   'sq-partly',
+    'Overstated':            'sq-partly',
+    'Mixed':                 'sq-partly',
+    'Contradicted':          'sq-contradicts',
+    'Mostly contradicted':   'sq-contradicts',
+    'Cannot determine':      'sq-unclear',
+    'Insufficient evidence': 'sq-unclear',
+  };
+  const vc  = v => VERDICT_CLS[v]  || 'c-unknown';
+  const sqc = v => SQUARE_CLS[v]   || 'sq-unclear';
+
+  // ---------------------------------------------------------------------------
+  // Tabs — click + arrow keys
+  // ---------------------------------------------------------------------------
+  const resultsEl = document.getElementById('results');
+  const tabs   = [...document.querySelectorAll('[role="tab"]')];
+  const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+
+  function activateTab(btn) {
+    tabs.forEach(b => {
+      b.setAttribute('aria-selected', 'false');
+      b.tabIndex = -1;
+    });
+    panels.forEach(p => { p.hidden = true; });
+    btn.setAttribute('aria-selected', 'true');
+    btn.tabIndex = 0;
+    document.getElementById('tab-' + btn.dataset.tab).hidden = false;
+    resultsEl.replaceChildren();
+    clearLoadingTimers();
+  }
+
+  tabs.forEach((btn, i) => {
+    btn.tabIndex = btn.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    btn.addEventListener('click', () => activateTab(btn));
+    btn.addEventListener('keydown', e => {
+      const next = (i + 1) % tabs.length;
+      const prev = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(tabs[next]); tabs[next].focus(); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); activateTab(tabs[prev]); tabs[prev].focus(); }
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Examples
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll('.example-link').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.closest('[role="tabpanel"]').id.replace('tab-', '');
+      const claimEl  = document.getElementById(tab + '-claim');
+      const sourceEl = document.getElementById(tab + '-source');
+      if (claimEl)  claimEl.value  = btn.dataset.claim  || '';
+      if (sourceEl) sourceEl.value = btn.dataset.source || '';
+      claimEl?.focus();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Loading with phases + elapsed timer
+  // ---------------------------------------------------------------------------
+  let _loadInterval = null;
+  let _elapsedInterval = null;
+
+  function clearLoadingTimers() {
+    clearInterval(_loadInterval);
+    clearInterval(_elapsedInterval);
+    _loadInterval = _elapsedInterval = null;
+  }
+
+  function showLoading(phases) {
+    clearLoadingTimers();
+    resultsEl.replaceChildren();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'loading-wrap';
+
+    const track = document.createElement('div');
+    track.className = 'progress-track';
+    const fill = document.createElement('div');
+    fill.className = 'progress-fill';
+    track.appendChild(fill);
+    wrap.appendChild(track);
+
+    const phaseEl   = document.createElement('p');
+    phaseEl.className = 'loading-phase';
+    wrap.appendChild(phaseEl);
+
+    const elapsedEl = document.createElement('p');
+    elapsedEl.className = 'loading-elapsed';
+    wrap.appendChild(elapsedEl);
+
+    resultsEl.appendChild(wrap);
+
+    let idx = 0;
+    const phaseDuration = Math.max(5000, 40000 / phases.length);
+
+    function updatePhase() {
+      const strong = document.createElement('strong');
+      strong.textContent = phases[idx] + '\u2026';
+      phaseEl.replaceChildren(strong);
+      fill.style.width = Math.min(90, ((idx + 0.6) / phases.length) * 100) + '%';
+    }
+    updatePhase();
+
+    _loadInterval = setInterval(() => {
+      if (idx < phases.length - 1) { idx++; updatePhase(); }
+    }, phaseDuration);
+
+    const start = Date.now();
+    _elapsedInterval = setInterval(() => {
+      elapsedEl.textContent = Math.floor((Date.now() - start) / 1000) + 's elapsed';
+    }, 1000);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Word-level highlight (DOM-safe, no innerHTML for user text)
+  // ---------------------------------------------------------------------------
+  function wordHighlight(text, refText) {
+    const refWords = new Set(
+      refText.toLowerCase().split(/[^\w]+/).filter(w => w.length > 3)
+    );
+    const frag   = document.createDocumentFragment();
+    const tokens = text.split(/(\s+)/);
+    tokens.forEach(tok => {
+      if (/^\s+$/.test(tok)) {
+        frag.appendChild(document.createTextNode(tok));
+      } else {
+        const word = tok.replace(/[^\w]/g, '').toLowerCase();
+        if (word.length > 3 && refWords.has(word)) {
+          const u = document.createElement('u');
+          u.textContent = tok;
+          frag.appendChild(u);
+        } else {
+          frag.appendChild(document.createTextNode(tok));
+        }
+      }
+    });
+    return frag;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mode A result
+  // ---------------------------------------------------------------------------
+  function renderModeA(d) {
+    clearLoadingTimers();
+    const cls = vc(d.verdict);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'result-wrapper';
+
+    const rule = document.createElement('hr');
+    rule.className = 'result-rule';
+    wrap.appendChild(rule);
+
+    // Verdict
+    const verdictEl = document.createElement('p');
+    verdictEl.className = 'verdict-display ' + cls;
+    verdictEl.textContent = d.verdict;
+    wrap.appendChild(verdictEl);
+
+    // Two-column diff (shown when quote is available)
+    if (d.quote) {
+      const claimVal = document.getElementById('a-claim').value.trim();
+      const cols = document.createElement('div');
+      cols.className = 'diff-cols';
+
+      function makeCol(headText, bodyText, refText) {
+        const col  = document.createElement('div');
+        col.className = 'diff-col';
+        const head = document.createElement('p');
+        head.className = 'diff-col-head';
+        head.textContent = headText;
+        const body = document.createElement('p');
+        body.className = 'diff-col-text';
+        body.appendChild(wordHighlight(bodyText, refText));
+        col.appendChild(head);
+        col.appendChild(body);
+        return col;
+      }
+
+      cols.appendChild(makeCol('Claim',        claimVal, d.quote));
+      cols.appendChild(makeCol('Source quote', d.quote,  claimVal));
+      wrap.appendChild(cols);
+
+      // Quote verified indicator
+      const qvRow = document.createElement('p');
+      qvRow.className = 'qv-row ' + (d.quote_verified ? 'ok' : 'warn');
+      const dot = document.createElement('span');
+      dot.className = 'qv-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      qvRow.appendChild(dot);
+      qvRow.appendChild(document.createTextNode(
+        d.quote_verified
+          ? 'Quote verified in extracted source text.'
+          : 'Quote could not be located in extracted text \u2014 verdict may be unreliable.'
+      ));
+      wrap.appendChild(qvRow);
+    }
+
+    // Reasoning
+    const reasonLabel = document.createElement('p');
+    reasonLabel.className = 'section-label';
+    reasonLabel.textContent = 'Reasoning';
+    wrap.appendChild(reasonLabel);
+
+    const reasonBlock = document.createElement('p');
+    reasonBlock.className = 'reasoning-block';
+    reasonBlock.textContent = d.reasoning;
+    wrap.appendChild(reasonBlock);
+
+    // Footer
+    const footer = document.createElement('div');
+    footer.className = 'result-footer';
+
+    const meta = document.createElement('div');
+    meta.className = 'result-meta';
+
+    const chars = document.createElement('span');
+    chars.textContent = Number(d.source_chars).toLocaleString() + ' chars extracted';
+    meta.appendChild(chars);
+
+    const sourceLink = document.createElement('a');
+    sourceLink.href   = d.source_url;
+    sourceLink.target = '_blank';
+    sourceLink.rel    = 'noopener noreferrer';
+    sourceLink.textContent = 'View source \u2192';
+    meta.appendChild(sourceLink);
+
+    if (d.fetch_error) {
+      const ferr = document.createElement('span');
+      ferr.style.color = 'var(--c-contradicted)';
+      ferr.textContent = d.fetch_error;
+      meta.appendChild(ferr);
+    }
+
+    footer.appendChild(meta);
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className   = 'btn-copy';
+    copyBtn.textContent = 'Copy result';
+    copyBtn.addEventListener('click', () => {
+      const text = [
+        'Verdict: ' + d.verdict,
+        d.quote ? 'Quote: \u201c' + d.quote + '\u201d' : '',
+        'Reasoning: ' + d.reasoning,
+        'Source: ' + d.source_url,
+      ].filter(Boolean).join('\n\n');
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy result'; }, 2000);
+      }).catch(() => {});
+    });
+    footer.appendChild(copyBtn);
+    wrap.appendChild(footer);
+
+    resultsEl.replaceChildren(wrap);
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mode B result
+  // ---------------------------------------------------------------------------
+  function renderModeB(d) {
+    clearLoadingTimers();
+    const cls = vc(d.aggregate_verdict);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'result-wrapper';
+
+    const rule = document.createElement('hr');
+    rule.className = 'result-rule';
+    wrap.appendChild(rule);
+
+    // Aggregate verdict
+    const verdictEl = document.createElement('p');
+    verdictEl.className = 'verdict-display ' + cls;
+    verdictEl.textContent = d.aggregate_verdict;
+    wrap.appendChild(verdictEl);
+
+    // Explanation
+    const explEl = document.createElement('p');
+    explEl.className = 'agg-explanation';
+    explEl.textContent = d.aggregate_explanation;
+    wrap.appendChild(explEl);
+
+    // Stats line
+    const statsEl = document.createElement('p');
+    statsEl.className = 'agg-stats';
+    statsEl.textContent =
+      d.papers_found + ' papers retrieved \u00b7 ' +
+      d.papers_relevant + ' passed relevance filter \u00b7 ' +
+      d.papers_judged + ' judged';
+    wrap.appendChild(statsEl);
+
+    // 16px squares
+    if (d.per_paper.length > 0) {
+      const sqRow = document.createElement('div');
+      sqRow.className = 'squares-row';
+      sqRow.setAttribute('aria-label', 'Paper verdict overview');
+      d.per_paper.forEach((p, i) => {
+        const sq = document.createElement('div');
+        sq.className = 'paper-sq ' + sqc(p.verdict);
+        sq.title = (i + 1) + '. ' + p.title.slice(0, 60) + ' \u2014 ' + p.verdict;
+        sqRow.appendChild(sq);
+      });
+      wrap.appendChild(sqRow);
+
+      // Legend
+      const legend = document.createElement('div');
+      legend.className = 'sq-legend';
+      [
+        ['sq-support',    'Supports'],
+        ['sq-partly',     'Partial / Overstated'],
+        ['sq-contradicts','Contradicts'],
+        ['sq-unclear',    'Cannot determine'],
+      ].forEach(([dotCls, label]) => {
+        const item = document.createElement('span');
+        item.className = 'sq-legend-item';
+        const dot = document.createElement('span');
+        dot.className = 'sq-legend-dot ' + dotCls;
+        item.appendChild(dot);
+        item.appendChild(document.createTextNode('\u00a0' + label));
+        legend.appendChild(item);
+      });
+      wrap.appendChild(legend);
+    }
+
+    // Papers heading
+    const papersHead = document.createElement('p');
+    papersHead.className = 'papers-heading';
+    papersHead.textContent = 'Papers reviewed';
+    wrap.appendChild(papersHead);
+
+    if (d.per_paper.length > 0) {
+      d.per_paper.forEach(p => {
+        const pCls    = vc(p.verdict);
+        const details = document.createElement('details');
+        details.className = 'paper-item';
+
+        const summary = document.createElement('summary');
+        summary.className = 'paper-summary';
+
+        const sq = document.createElement('div');
+        sq.className = 'paper-sq-inline ' + sqc(p.verdict);
+        sq.setAttribute('aria-hidden', 'true');
+        summary.appendChild(sq);
+
+        const titleWrap = document.createElement('div');
+        const titleEl   = document.createElement('p');
+        titleEl.className = 'paper-title-line';
+        titleEl.textContent = p.title;
+        const metaEl = document.createElement('p');
+        metaEl.className = 'paper-meta-inline';
+        metaEl.textContent = [p.year || null, p.study_type, p.source_api]
+          .filter(Boolean).join(' \u00b7 ');
+        titleWrap.appendChild(titleEl);
+        titleWrap.appendChild(metaEl);
+        summary.appendChild(titleWrap);
+
+        const icon = document.createElement('span');
+        icon.className = 'paper-expand-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '\u25b6';
+        summary.appendChild(icon);
+
+        details.appendChild(summary);
+
+        const detail = document.createElement('div');
+        detail.className = 'paper-detail';
+
+        const badge = document.createElement('span');
+        badge.className = 'paper-verdict-badge ' + pCls;
+        badge.textContent = p.verdict;
+        detail.appendChild(badge);
+
+        if (p.quote) {
+          const quoteEl = document.createElement('p');
+          quoteEl.className = 'paper-quote-block';
+          quoteEl.textContent = p.quote.length > 300
+            ? p.quote.slice(0, 300) + '\u2026'
+            : p.quote;
+          detail.appendChild(quoteEl);
+        }
+
+        const reasonEl = document.createElement('p');
+        reasonEl.className = 'paper-reasoning-text';
+        reasonEl.textContent = p.reasoning;
+        detail.appendChild(reasonEl);
+
+        const ftParts = [];
+        if (p.judged_on === 'full_text') ftParts.push('full text retrieved');
+        if (p.doi) ftParts.push('DOI: ' + p.doi);
+        if (p.quote_verified === false) ftParts.push('quote unverified');
+        if (ftParts.length) {
+          const ftEl = document.createElement('p');
+          ftEl.className = 'paper-judged-on';
+          ftEl.textContent = ftParts.join(' \u00b7 ');
+          detail.appendChild(ftEl);
+        }
+
+        details.appendChild(detail);
+        wrap.appendChild(details);
+      });
+    } else {
+      const none = document.createElement('p');
+      none.style.cssText = 'font-size:14px;color:var(--muted);padding:16px 0';
+      none.textContent = 'No relevant papers were found for this claim.';
+      wrap.appendChild(none);
+    }
+
+    // Queries disclosure
+    if (d.queries_used && d.queries_used.length) {
+      const disc = document.createElement('details');
+      disc.className = 'queries-disc';
+      const sum = document.createElement('summary');
+      sum.textContent = 'Search queries used';
+      disc.appendChild(sum);
+      const ol = document.createElement('ol');
+      ol.className = 'queries-list';
+      d.queries_used.forEach(q => {
+        const li = document.createElement('li');
+        li.textContent = q;
+        ol.appendChild(li);
+      });
+      disc.appendChild(ol);
+      wrap.appendChild(disc);
+    }
+
+    resultsEl.replaceChildren(wrap);
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Error
+  // ---------------------------------------------------------------------------
+  function renderError(msg) {
+    clearLoadingTimers();
+    const wrap = document.createElement('div');
+    wrap.className = 'result-wrapper';
+    const rule = document.createElement('hr');
+    rule.className = 'result-rule';
+    wrap.appendChild(rule);
+    const err = document.createElement('p');
+    err.className = 'error-block';
+    err.textContent = msg;
+    wrap.appendChild(err);
+    resultsEl.replaceChildren(wrap);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Form: Mode A
+  // ---------------------------------------------------------------------------
+  document.getElementById('form-a').addEventListener('submit', async e => {
+    e.preventDefault();
+    const claim  = document.getElementById('a-claim').value.trim();
+    const source = document.getElementById('a-source').value.trim();
+    if (!claim || !source) return;
+
+    const btn = document.getElementById('btn-a');
+    const lbl = document.getElementById('btn-a-label');
+    btn.disabled = true;
+    lbl.textContent = 'Checking\u2026';
+    const spin = document.createElement('div');
+    spin.className = 'spinner';
+    btn.appendChild(spin);
+
+    showLoading(['Fetching source', 'Extracting text', 'Judging claim']);
+
+    try {
+      const resp = await fetch('/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claim, source_url: source }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: resp.statusText }));
+        renderError('Server error (' + resp.status + '): ' + (err.detail ?? resp.statusText));
+        return;
+      }
+      renderModeA(await resp.json());
+    } catch (err) {
+      renderError('Request failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      lbl.textContent = 'Check claim';
+      btn.querySelector('.spinner')?.remove();
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Form: Mode B
+  // ---------------------------------------------------------------------------
+  document.getElementById('form-b').addEventListener('submit', async e => {
+    e.preventDefault();
+    const claim = document.getElementById('b-claim').value.trim();
+    if (!claim) return;
+
+    const btn = document.getElementById('btn-b');
+    const lbl = document.getElementById('btn-b-label');
+    btn.disabled = true;
+    lbl.textContent = 'Searching\u2026';
+    const spin = document.createElement('div');
+    spin.className = 'spinner';
+    btn.appendChild(spin);
+
+    showLoading(['Generating queries', 'Searching literature', 'Retrieving papers', 'Judging each paper']);
+
+    try {
+      const resp = await fetch('/check-uncited', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claim }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: resp.statusText }));
+        renderError('Server error (' + resp.status + '): ' + (err.detail ?? resp.statusText));
+        return;
+      }
+      renderModeB(await resp.json());
+    } catch (err) {
+      renderError('Request failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      lbl.textContent = 'Search for evidence';
+      btn.querySelector('.spinner')?.remove();
+    }
+  });
+</script>
+</body>
+</html>
