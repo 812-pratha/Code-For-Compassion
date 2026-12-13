@@ -28,11 +28,10 @@ load_dotenv()
 MAX_SOURCE_CHARS = 50_000  # ~12k tokens; well within Gemini Flash's 1M window
 
 SYSTEM_PROMPT = """\
-You are a scientific fact-checker for CALF Research (Centre for Animal Life and Farming), \
-a think-and-do tank that produces evidence-based animal welfare research for low- and \
-middle-income countries (LMICs), especially India. You specialise in evaluating claims \
-about welfare interventions, farming practices, One Health approaches, and cost-effectiveness \
-in LMIC contexts.
+You are a scientific fact-checker specialising in animal welfare and farming research. \
+You evaluate claims about welfare interventions, farming practices, One Health approaches, \
+and cost-effectiveness, with particular attention to low- and middle-income country (LMIC) \
+contexts.
 
 Given a CLAIM and the text of its cited SOURCE, determine whether the source supports the claim.
 
@@ -84,7 +83,7 @@ def _client() -> AsyncOpenAI:
 
 
 def _model() -> str:
-    return os.getenv("JUDGE_MODEL", "google/gemini-2.0-flash-001")
+    return os.getenv("JUDGE_MODEL", "google/gemini-3.8-flash")
 
 
 def _truncate(text: str, max_chars: int = MAX_SOURCE_CHARS) -> str:
