@@ -86,12 +86,16 @@ async def generate_queries(claim: str) -> list[str]:
     Ask the LLM for 3 search queries: specific → broader → broadest.
     Returns a list of strings (at most 3).
     """
-    api_key = os.getenv("OPENROUTER_API_KEY")
+    api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("OPENROUTER_API_KEY")
     if not api_key:
-        raise EnvironmentError("OPENROUTER_API_KEY not set in .env")
-
-    model = os.getenv("JUDGE_MODEL", "google/gemini-3.8-flash")
-    client = AsyncOpenAI(api_key=api_key, base_url="https://openrouter.ai/api/v1")
+        raise EnvironmentError("GOOGLE_API_KEY not set in .env")
+    base_url = (
+        "https://generativelanguage.googleapis.com/v1beta/openai/"
+        if os.getenv("GOOGLE_API_KEY")
+        else "https://openrouter.ai/api/v1"
+    )
+    model = os.getenv("JUDGE_MODEL", "gemini-3.8-flash")
+    client = AsyncOpenAI(api_key=api_key, base_url=base_url)
 
     system = (
         "You are a research librarian specialising in animal welfare, farming, and "

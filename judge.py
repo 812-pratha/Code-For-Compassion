@@ -73,17 +73,19 @@ class JudgeResult(BaseModel):
 
 
 def _client() -> AsyncOpenAI:
-    api_key = os.getenv("OPENROUTER_API_KEY")
+    api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("OPENROUTER_API_KEY")
     if not api_key:
-        raise EnvironmentError("OPENROUTER_API_KEY not set in .env")
-    return AsyncOpenAI(
-        api_key=api_key,
-        base_url="https://openrouter.ai/api/v1",
-    )
+        raise EnvironmentError("GOOGLE_API_KEY not set in .env")
+    # Google AI Studio has an OpenAI-compatible endpoint; fall back to OpenRouter
+    if os.getenv("GOOGLE_API_KEY"):
+        base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    else:
+        base_url = "https://openrouter.ai/api/v1"
+    return AsyncOpenAI(api_key=api_key, base_url=base_url)
 
 
 def _model() -> str:
-    return os.getenv("JUDGE_MODEL", "google/gemini-3.8-flash")
+    return os.getenv("JUDGE_MODEL", "gemini-3.8-flash")
 
 
 def _truncate(text: str, max_chars: int = MAX_SOURCE_CHARS) -> str:
