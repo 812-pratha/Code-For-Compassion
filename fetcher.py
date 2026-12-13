@@ -46,7 +46,7 @@ PAYWALL_SIGNALS = [
 REQUEST_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (compatible; SourceCheck/1.0; "
-        "+https://www.calfresearch.org)"
+        "hackathon prototype; contact via GitHub)"
     )
 }
 
@@ -173,7 +173,7 @@ async def _find_open_access_url(doi: str) -> Optional[str]:
             pass
 
         # 2. Unpaywall  (free; uses your email as a contact identifier)
-        email = os.getenv("UNPAYWALL_EMAIL", "sourcecheck@calfresearch.org")
+        email = os.getenv("UNPAYWALL_EMAIL", "sourcecheck-prototype@example.com")
         try:
             resp = await client.get(
                 f"https://api.unpaywall.org/v2/{doi}",

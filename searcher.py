@@ -29,7 +29,7 @@ load_dotenv()
 
 MAX_PAPERS = 8
 RESULTS_PER_SOURCE_PER_QUERY = 5
-_EMAIL = os.getenv("UNPAYWALL_EMAIL", "sourcecheck@calfresearch.org")
+_EMAIL = os.getenv("UNPAYWALL_EMAIL", "sourcecheck-prototype@example.com")
 
 REQUEST_HEADERS = {
     "User-Agent": f"SourceCheck/1.0 (mailto:{_EMAIL})",
