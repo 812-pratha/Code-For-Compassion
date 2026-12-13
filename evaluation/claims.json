@@ -1,0 +1,172 @@
+[
+  {
+    "id": "A01",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION — read the paper before trusting this case",
+    "category": "supported",
+    "claim": "Hens whose chicks received an air puff showed increased alertness and decreased preening compared with hens whose chicks were unaffected.",
+    "source": "https://doi.org/10.1098/rspb.2011.0892",
+    "expected_verdict": "Supported",
+    "notes": "Edgar et al. 2011 RSPB — open access via PMC. This is the hen empathy paper."
+  },
+  {
+    "id": "A02",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "supported",
+    "claim": "Pigs showed evidence of using mirrors to locate food that was not in their direct line of sight.",
+    "source": "https://doi.org/10.1016/s0003-3472(05)80196-7",
+    "expected_verdict": "Supported",
+    "notes": "Povinelli & Cant 1990 Animal Behaviour — may be paywalled; expect Cannot determine if so."
+  },
+  {
+    "id": "A03",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "overstated",
+    "claim": "All broiler chickens reach slaughter weight in 42 days under intensive production conditions.",
+    "source": "https://doi.org/10.3390/ani10010076",
+    "expected_verdict": "Overstated",
+    "notes": "MDPI Animals 2020 — open access. The paper likely says 'can reach' or gives a range, not 'all'."
+  },
+  {
+    "id": "A04",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "supported",
+    "claim": "Broiler chickens bred for rapid growth can reach market weight in approximately 5 to 7 weeks.",
+    "source": "https://doi.org/10.3390/ani10010076",
+    "expected_verdict": "Supported",
+    "notes": "Same paper as A03; this claim is more careful in its phrasing."
+  },
+  {
+    "id": "A05",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "number-drift",
+    "claim": "Lameness in broiler chickens affects around 50% of flocks in commercial production.",
+    "source": "https://doi.org/10.3390/ani10010076",
+    "expected_verdict": "Overstated",
+    "notes": "Check the actual prevalence figure in the paper; 50% may be too high."
+  },
+  {
+    "id": "A06",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "cannot-determine",
+    "claim": "Broiler chickens in India reach slaughter weight faster than those in the UK.",
+    "source": "https://doi.org/10.3390/ani10010076",
+    "expected_verdict": "Cannot determine",
+    "notes": "The paper is unlikely to compare India vs UK growth rates — expect Cannot determine."
+  },
+  {
+    "id": "A07",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "supported",
+    "claim": "Fish show nociceptive responses to harmful stimuli, including changes in behaviour and physiology consistent with pain.",
+    "source": "https://doi.org/10.1098/rspb.2003.2349",
+    "expected_verdict": "Supported",
+    "notes": "Sneddon et al. 2003 RSPB — open access. Landmark fish pain paper."
+  },
+  {
+    "id": "A08",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "contradicted",
+    "claim": "Fish do not have the neural architecture necessary to experience pain.",
+    "source": "https://doi.org/10.1098/rspb.2003.2349",
+    "expected_verdict": "Contradicted",
+    "notes": "Same paper — this claim directly contradicts Sneddon et al.'s findings."
+  },
+  {
+    "id": "A09",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "overstated",
+    "claim": "Pig cognitive abilities equal or exceed those of a 3-year-old human child.",
+    "source": "https://doi.org/10.1016/j.anbehav.2015.07.011",
+    "expected_verdict": "Overstated",
+    "notes": "Marino & Colvin 2015 Animal Cognition review — open access. The paper makes nuanced claims; this phrasing oversimplifies."
+  },
+  {
+    "id": "A10",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "partially-supported",
+    "claim": "Pigs demonstrate sophisticated social learning and tool use.",
+    "source": "https://doi.org/10.1016/j.anbehav.2015.07.011",
+    "expected_verdict": "Partially supported",
+    "notes": "Social learning yes; tool use is less established — paper may not cover both equally."
+  },
+  {
+    "id": "A11",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "supported",
+    "claim": "Routine tail docking in pigs is associated with reduced tail-biting, but does not eliminate it.",
+    "source": "https://doi.org/10.3390/ani10040690",
+    "expected_verdict": "Supported",
+    "notes": "MDPI Animals 2020 — open access. Check the paper's actual findings."
+  },
+  {
+    "id": "A12",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "cannot-determine",
+    "claim": "Tail docking in pigs reduces tail-biting by more than 90% in commercial farms.",
+    "source": "https://doi.org/10.3390/ani10040690",
+    "expected_verdict": "Cannot determine",
+    "notes": "90% figure is likely not in the paper; expect Cannot determine or Overstated."
+  },
+  {
+    "id": "A13",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "unreachable",
+    "claim": "Dairy cattle in intensive systems show higher cortisol levels than those on pasture.",
+    "source": "https://doi.org/10.1016/j.fake.2099.99.999",
+    "expected_verdict": "Cannot determine",
+    "notes": "Intentionally fake DOI — should return fetch error → Cannot determine."
+  },
+  {
+    "id": "A14",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "unreachable",
+    "claim": "Cage-free hens show significantly lower fear responses than battery-cage hens.",
+    "source": "https://thisdoesnotexist.invalid/paper",
+    "expected_verdict": "Cannot determine",
+    "notes": "Intentionally unreachable URL — should return network error → Cannot determine."
+  },
+  {
+    "id": "A15",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "supported",
+    "claim": "Environmental enrichment for broiler chickens, including perches and pecking objects, improves welfare indicators.",
+    "source": "https://doi.org/10.3390/ani9100737",
+    "expected_verdict": "Supported",
+    "notes": "MDPI Animals 2019 — open access. Check actual content."
+  },
+  {
+    "id": "A16",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "number-drift",
+    "claim": "Providing enrichment to broilers reduces mortality by 25%.",
+    "source": "https://doi.org/10.3390/ani9100737",
+    "expected_verdict": "Overstated",
+    "notes": "25% mortality reduction figure is likely not in this paper."
+  },
+  {
+    "id": "A17",
+    "author": "AI-suggested",
+    "review_status": "NEEDS HUMAN VERIFICATION",
+    "category": "contradicted",
+    "claim": "Hens do not respond to the distress of their chicks in ways suggesting emotional contagion.",
+    "source": "https://doi.org/10.1098/rspb.2011.0892",
+    "expected_verdict": "Contradicted",
+    "notes": "Edgar et al. — this claim directly contradicts the paper's main finding."
+  }
+]
