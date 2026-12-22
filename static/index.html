@@ -65,7 +65,6 @@
     }
     .hdr-sep { width: 1px; height: 13px; background: rgba(255,255,255,.3); flex-shrink: 0; }
     .hdr-tool { font-size: 15px; font-weight: 600; }
-    .hdr-right { font-size: 11px; opacity: .55; letter-spacing: .03em; }
 
     /* ── Main ────────────────────────────────────────── */
     main {
@@ -118,9 +117,8 @@
     /* ── Form ────────────────────────────────────────── */
     .field { margin-bottom: 20px; }
     label {
-      display: block; font-size: 10px; font-weight: 600;
-      letter-spacing: .12em; text-transform: uppercase;
-      color: var(--muted); margin-bottom: 7px;
+      display: block; font-size: 13px; font-weight: 500;
+      color: var(--ink); margin-bottom: 6px;
     }
     textarea, input[type="text"] {
       width: 100%;
@@ -183,21 +181,27 @@
     .progress-track {
       height: 2px; background: var(--border);
       border-radius: 1px; overflow: hidden; margin-bottom: 16px;
+      position: relative;
     }
     .progress-fill {
+      position: absolute; top: 0; left: 0;
       height: 100%; background: var(--ink);
-      border-radius: 1px; width: 0%;
-      transition: width .5s ease;
+      border-radius: 1px; width: 35%;
+      animation: progress-slide 1.6s cubic-bezier(.4,0,.6,1) infinite;
     }
-    .loading-phase { font-size: 13px; color: var(--muted); }
-    .loading-phase strong { color: var(--ink); font-weight: 500; }
+    @keyframes progress-slide {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(286%); }
+    }
+    .loading-msg { font-size: 13px; color: var(--muted); }
+    .loading-msg strong { color: var(--ink); font-weight: 500; }
     .loading-elapsed { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     /* ── Results ─────────────────────────────────────── */
     #results { margin-top: 40px; }
-    .result-wrapper { animation: appear .18s ease-out; }
+    .result-wrapper { animation: appear .2s ease-out; }
     @keyframes appear {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to   { opacity: 1; transform: none; }
     }
     .result-rule { border: none; border-top: 1px solid var(--border); margin-bottom: 28px; }
@@ -205,9 +209,9 @@
     /* Verdict */
     .verdict-display {
       font-family: "Newsreader", Georgia, serif;
-      font-size: 34px; font-weight: 400;
-      line-height: 1.1; letter-spacing: -.02em;
-      margin-bottom: 24px;
+      font-size: 46px; font-weight: 400;
+      line-height: 1.05; letter-spacing: -.03em;
+      margin-bottom: 28px;
     }
     .c-supported    { color: var(--c-supported); }
     .c-partial      { color: var(--c-partial); }
@@ -220,7 +224,7 @@
       gap: 1px; border: 1px solid var(--border);
       border-radius: 3px; overflow: hidden; margin-bottom: 18px;
     }
-    .diff-col { padding: 14px 16px; background: var(--bg-alt); line-height: 1.65; }
+    .diff-col { padding: 16px 18px; background: var(--bg-alt); line-height: 1.7; }
     .diff-col-head {
       font-size: 9.5px; font-weight: 700;
       letter-spacing: .12em; text-transform: uppercase;
@@ -228,7 +232,7 @@
     }
     .diff-col-text {
       font-family: "Newsreader", Georgia, serif;
-      font-size: 14px; font-style: italic;
+      font-size: 15px; font-style: italic;
     }
     .diff-col-text u { text-underline-offset: 2px; font-style: normal; }
 
@@ -239,9 +243,9 @@
     }
     .qv-row.ok   { color: var(--c-supported); }
     .qv-row.warn { color: var(--c-contradicted); }
-    .qv-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%; background: currentColor; flex-shrink: 0;
+    .qv-sym {
+      font-size: 13px; font-weight: 700;
+      line-height: 1; flex-shrink: 0;
     }
 
     /* Reasoning */
@@ -269,6 +273,18 @@
       transition: color .1s, border-color .1s;
     }
     .btn-copy:hover { color: var(--ink); border-color: var(--ink); }
+
+    /* Retry */
+    .btn-retry {
+      display: inline-block; margin-top: 12px;
+      font: inherit; font-size: 13px; font-weight: 500;
+      color: var(--muted); background: none;
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 6px 14px; cursor: pointer;
+      transition: color .1s, border-color .1s;
+    }
+    .btn-retry:hover { color: var(--ink); border-color: var(--ink); }
+    .btn-retry:focus-visible { outline: 2px solid rgba(28,28,26,.4); outline-offset: 2px; }
 
     /* ── Mode B aggregate ────────────────────────────── */
     .agg-explanation { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
@@ -369,12 +385,11 @@
 
     /* ── Responsive ──────────────────────────────────── */
     @media (max-width: 600px) {
-      .hdr-right { display: none; }
       main { padding: 28px 16px 56px; }
       .page-h1 { font-size: 26px; }
       .diff-cols { grid-template-columns: 1fr; }
       .tab-btn { margin-right: 16px; font-size: 13px; }
-      .verdict-display { font-size: 28px; }
+      .verdict-display { font-size: 36px; }
       .result-footer { flex-direction: column; align-items: flex-start; }
     }
 
@@ -383,11 +398,18 @@
       header, footer, .btn-submit, .btn-copy, .tab-nav,
       #form-a, #form-b, .loading-wrap { display: none !important; }
       body { color: #000; background: #fff; }
-      .verdict-display { font-size: 24px; }
+      .verdict-display { font-size: 32px; }
       a::after { content: " (" attr(href) ")"; font-size: 11px; }
       .result-wrapper { animation: none; }
       details { display: block; }
       details > .paper-summary ~ * { display: block; }
+    }
+
+    /* ── Reduced motion ──────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .result-wrapper { animation: none; }
+      .spinner { animation: none; }
+      .progress-fill { animation: none; width: 60%; }
     }
   </style>
 </head>
@@ -407,7 +429,6 @@
 
   <h1 class="page-h1">Does the source say that?</h1>
   <p class="page-sub">Paste a research claim and its citation. SourceCheck fetches the source, extracts the text, and returns a verdict with a verbatim quote — or tells you it can't tell.</p>
-  <p class="page-sub" style="margin-top:-20px;font-size:12px">Built for the <strong>Code for Compassion</strong> hackathon in response to a CALF Research problem brief.</p>
 
   <nav class="tab-nav" role="tablist" aria-label="Check mode">
     <button class="tab-btn" role="tab" data-tab="a"
@@ -435,7 +456,7 @@
           data-source="https://www.calfresearch.org/">Farmed vertebrates</button>
         <button type="button" class="example-link"
           data-claim="Pigs are sensitive to human communicative cues, increasing their attentiveness when humans use ostensive signals such as eye contact."
-          data-source="https://pmc.ncbi.nlm.nih.gov/articles/PMC12064724/">Pig communication</button>
+          data-source="https://pmc.ncbi.nlm.nih.gov/articles/PMC12064724/">Pig cognition</button>
         <button type="button" class="example-link"
           data-claim="Hens show signs of emotional contagion, increasing vigilance when their chicks experience distress."
           data-source="https://pmc.ncbi.nlm.nih.gov/articles/PMC3158930/">Hen empathy</button>
@@ -477,7 +498,7 @@
 </main>
 
 <footer>
-  SourceCheck &mdash; built for <a href="https://www.calfresearch.org" target="_blank" rel="noopener">Code for Compassion</a> (CALF Research problem brief) &middot; not an official CALF product
+  SourceCheck &middot; built for <a href="https://www.calfresearch.org" target="_blank" rel="noopener">Code for Compassion</a> (CALF Research problem brief) &middot; not an official CALF product
 </footer>
 
 <script>
@@ -555,18 +576,16 @@
   });
 
   // ---------------------------------------------------------------------------
-  // Loading with phases + elapsed timer
+  // Loading — honest indeterminate bar + elapsed timer
   // ---------------------------------------------------------------------------
-  let _loadInterval = null;
   let _elapsedInterval = null;
 
   function clearLoadingTimers() {
-    clearInterval(_loadInterval);
     clearInterval(_elapsedInterval);
-    _loadInterval = _elapsedInterval = null;
+    _elapsedInterval = null;
   }
 
-  function showLoading(phases) {
+  function showLoading(msg) {
     clearLoadingTimers();
     resultsEl.replaceChildren();
 
@@ -580,30 +599,18 @@
     track.appendChild(fill);
     wrap.appendChild(track);
 
-    const phaseEl   = document.createElement('p');
-    phaseEl.className = 'loading-phase';
-    wrap.appendChild(phaseEl);
+    const msgEl = document.createElement('p');
+    msgEl.className = 'loading-msg';
+    const strong = document.createElement('strong');
+    strong.textContent = msg || 'Working\u2026';
+    msgEl.appendChild(strong);
+    wrap.appendChild(msgEl);
 
     const elapsedEl = document.createElement('p');
     elapsedEl.className = 'loading-elapsed';
     wrap.appendChild(elapsedEl);
 
     resultsEl.appendChild(wrap);
-
-    let idx = 0;
-    const phaseDuration = Math.max(5000, 40000 / phases.length);
-
-    function updatePhase() {
-      const strong = document.createElement('strong');
-      strong.textContent = phases[idx] + '\u2026';
-      phaseEl.replaceChildren(strong);
-      fill.style.width = Math.min(90, ((idx + 0.6) / phases.length) * 100) + '%';
-    }
-    updatePhase();
-
-    _loadInterval = setInterval(() => {
-      if (idx < phases.length - 1) { idx++; updatePhase(); }
-    }, phaseDuration);
 
     const start = Date.now();
     _elapsedInterval = setInterval(() => {
@@ -681,17 +688,18 @@
       cols.appendChild(makeCol('Source quote', d.quote,  claimVal));
       wrap.appendChild(cols);
 
-      // Quote verified indicator
+      // Quote verified — symbol + text, never color alone
       const qvRow = document.createElement('p');
       qvRow.className = 'qv-row ' + (d.quote_verified ? 'ok' : 'warn');
-      const dot = document.createElement('span');
-      dot.className = 'qv-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      qvRow.appendChild(dot);
+      const sym = document.createElement('span');
+      sym.className = 'qv-sym';
+      sym.setAttribute('aria-hidden', 'true');
+      sym.textContent = d.quote_verified ? '✓' : '✗';
+      qvRow.appendChild(sym);
       qvRow.appendChild(document.createTextNode(
         d.quote_verified
-          ? 'Quote verified in extracted source text.'
-          : 'Quote could not be located in extracted text \u2014 verdict may be unreliable.'
+          ? ' Quote verified in extracted source text.'
+          : ' Quote could not be located in extracted text \u2014 verdict may be unreliable.'
       ));
       wrap.appendChild(qvRow);
     }
@@ -930,7 +938,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Error
+  // Error — with retry affordance
   // ---------------------------------------------------------------------------
   function renderError(msg) {
     clearLoadingTimers();
@@ -943,6 +951,15 @@
     err.className = 'error-block';
     err.textContent = msg;
     wrap.appendChild(err);
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn-retry';
+    retryBtn.textContent = 'Try again';
+    retryBtn.addEventListener('click', () => {
+      resultsEl.replaceChildren();
+      const activePanel = document.querySelector('[role="tabpanel"]:not([hidden])');
+      activePanel?.querySelector('textarea')?.focus();
+    });
+    wrap.appendChild(retryBtn);
     resultsEl.replaceChildren(wrap);
   }
 
@@ -963,7 +980,7 @@
     spin.className = 'spinner';
     btn.appendChild(spin);
 
-    showLoading(['Fetching source', 'Extracting text', 'Judging claim']);
+    showLoading('Checking your source\u2026');
 
     try {
       const resp = await fetch('/check', {
@@ -1002,7 +1019,7 @@
     spin.className = 'spinner';
     btn.appendChild(spin);
 
-    showLoading(['Generating queries', 'Searching literature', 'Retrieving papers', 'Judging each paper']);
+    showLoading('Searching the literature\u2026');
 
     try {
       const resp = await fetch('/check-uncited', {
