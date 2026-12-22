@@ -131,7 +131,8 @@ async def run(claim: str) -> ModeBResponse:
 
     sem = asyncio.Semaphore(SEMAPHORE_LIMIT)
     tasks = [_judge_paper(claim, p, sem) for p in relevant]
-    per_paper: list[PerPaperResult] = list(await asyncio.gather(*tasks))
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    per_paper: list[PerPaperResult] = [r for r in results if isinstance(r, PerPaperResult)]
 
     verdicts = [r.verdict for r in per_paper]
     agg_verdict, agg_explanation = aggregate(verdicts)

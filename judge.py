@@ -123,16 +123,24 @@ async def judge_claim(
 
     user_msg = f"{abstract_note}CLAIM:\n{claim}\n\nSOURCE TEXT:\n{truncated}"
 
-    response = await _client().chat.completions.create(
-        model=_model(),
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_msg},
-        ],
-        temperature=0,
-    )
-
-    raw = response.choices[0].message.content or ""
+    try:
+        response = await _client().chat.completions.create(
+            model=_model(),
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_msg},
+            ],
+            temperature=0,
+        )
+        raw = response.choices[0].message.content or ""
+    except Exception as exc:
+        return JudgeResult(
+            verdict=Verdict.CANNOT_DETERMINE,
+            quote="",
+            reasoning=f"Judge API call failed: {exc}",
+            quote_verified=False,
+            source_chars=len(source_text),
+        )
 
     try:
         data = _parse_response(raw)

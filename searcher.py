@@ -106,16 +106,19 @@ async def generate_queries(claim: str) -> list[str]:
     )
     user = f"Claim: {claim}"
 
-    response = await client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        temperature=0,
-    )
+    try:
+        response = await client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            temperature=0,
+        )
+        raw = re.sub(r"```(?:json)?\s*", "", response.choices[0].message.content or "").strip()
+    except Exception:
+        return [claim]  # API error — fall back to raw claim as query
 
-    raw = re.sub(r"```(?:json)?\s*", "", response.choices[0].message.content or "").strip()
     try:
         queries = json.loads(raw)
         if isinstance(queries, list):
